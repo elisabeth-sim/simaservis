@@ -5,19 +5,37 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('judul', 'SIMASERVIS')</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    @stack('styles')
 </head>
 <body class="bg-light">
-    <nav class="navbar navbar-dark bg-primary">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
         <div class="container-fluid">
             <a class="navbar-brand" href="{{ route('dashboard') }}">SIMASERVIS</a>
-            <div class="d-flex align-items-center">
-                <span class="text-white me-3">
-                    {{ auth()->user()->name }} ({{ ucfirst(auth()->user()->role) }})
-                </span>
-                <form action="{{ route('logout') }}" method="POST" class="d-inline">
-                    @csrf
-                    <button type="submit" class="btn btn-light btn-sm">Keluar</button>
-                </form>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuUtama">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="menuUtama">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('dashboard') }}">Dashboard</a>
+                    </li>
+                    @if (auth()->user()->role === 'admin')
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('pelanggan.index') }}">Pelanggan</a>
+                        </li>
+                    @endif
+                </ul>
+
+                <div class="d-flex align-items-center">
+                    <span class="text-white me-3">
+                        {{ auth()->user()->name }} ({{ ucfirst(auth()->user()->role) }})
+                    </span>
+                    <form action="{{ route('logout') }}" method="POST" class="d-inline">
+                        @csrf
+                        <button type="submit" class="btn btn-light btn-sm">Keluar</button>
+                    </form>
+                </div>
             </div>
         </div>
     </nav>
@@ -26,10 +44,14 @@
         @if (session('sukses'))
             <div class="alert alert-success">{{ session('sukses') }}</div>
         @endif
+        @if (session('gagal'))
+            <div class="alert alert-danger">{{ session('gagal') }}</div>
+        @endif
 
         @yield('isi')
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    @stack('scripts')
 </body>
 </html>

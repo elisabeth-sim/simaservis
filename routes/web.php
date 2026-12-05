@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PelangganController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('login'));
@@ -15,6 +16,11 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
+
+    // Khusus admin
+    Route::middleware('role:admin')->group(function () {
+        Route::resource('pelanggan', PelangganController::class)->except('show');
+    });
 
     // Rute uji hak akses (hapus setelah selesai dites)
     Route::get('/uji/admin', fn () => 'Halaman khusus admin')->middleware('role:admin');
