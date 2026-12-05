@@ -7,25 +7,25 @@ use Illuminate\Database\Seeder;
 
 class UserSeeder extends Seeder
 {
-    public function run(): void
-    {
-        // Password otomatis di-hash oleh cast 'hashed' di model User
-        $akun = [
-            ['Admin TeknoFix', 'admin', 'admin@teknofix.test', 'admin'],
-            ['Budi Teknisi', 'teknisi1', 'teknisi1@teknofix.test', 'teknisi'],
-            ['Rina Teknisi', 'teknisi2', 'teknisi2@teknofix.test', 'teknisi'],
-            ['Pak Pemilik', 'pemilik', 'pemilik@teknofix.test', 'pemilik'],
-        ];
+   public function run(): void
+{
+    // nama, username, email, role, password
+    $akun = [
+        ['Admin TeknoFix', 'admin', 'admin@teknofix.test', 'admin', 'admin1'],
+        ['Budi Teknisi', 'teknisi1', 'teknisi1@teknofix.test', 'teknisi', 'password'],
+        ['Rina Teknisi', 'teknisi2', 'teknisi2@teknofix.test', 'teknisi', 'password'],
+        ['Pak Pemilik', 'pemilik', 'pemilik@teknofix.test', 'pemilik', 'password'],
+    ];
 
-        foreach ($akun as [$nama, $username, $email, $role]) {
-            User::create([
-                'name' => $nama,
-                'username' => $username,
-                'email' => $email,
-                'password' => 'password',
-                'role' => $role,
-                'aktif' => true,
-            ]);
-        }
+    foreach ($akun as [$nama, $username, $email, $role, $password]) {
+        User::create([
+            'name' => $nama,
+            'username' => $username,
+            'email' => $email,
+            'password' => $password,
+            'role' => $role,
+            'aktif' => true,
+        ]);
     }
+}
 }
