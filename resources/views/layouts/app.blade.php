@@ -20,11 +20,14 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{{ route('dashboard') }}">Dashboard</a>
                     </li>
-                    @if (auth()->user()->role === 'admin')
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ route('pelanggan.index') }}">Pelanggan</a>
-                        </li>
-                    @endif
+                        @if (auth()->user()->role === 'admin')
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('pelanggan.index') }}">Pelanggan</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('tiket.index') }}">Tiket Servis</a>
+                    </li>
+                @endif
                 </ul>
 
                 <div class="d-flex align-items-center">

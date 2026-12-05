@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PelangganController;
+use App\Http\Controllers\TiketController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('login'));
@@ -20,6 +21,7 @@ Route::middleware('auth')->group(function () {
     // Khusus admin
     Route::middleware('role:admin')->group(function () {
         Route::resource('pelanggan', PelangganController::class)->except('show');
+        Route::resource('tiket', TiketController::class)->only(['index', 'create', 'store', 'show']);
     });
 
     // Rute uji hak akses (hapus setelah selesai dites)

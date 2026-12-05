@@ -21,6 +21,8 @@ class TiketServis extends Model
         'Diambil',
     ];
 
+    public const JENIS_PERANGKAT = ['Laptop', 'PC', 'Printer', 'Router', 'Lainnya'];
+
     protected $fillable = [
         'no_tiket', 'pelanggan_id', 'teknisi_id', 'jenis_perangkat', 'merek',
         'no_seri', 'keluhan', 'kelengkapan', 'foto', 'status', 'biaya_jasa',
@@ -31,6 +33,39 @@ class TiketServis extends Model
         'tgl_masuk' => 'datetime',
         'tgl_selesai' => 'datetime',
     ];
+
+    /**
+     * Membuat nomor tiket berikutnya, contoh: TFX-20261205-001.
+     * Wajib dipanggil di dalam DB::transaction supaya aman dari nomor kembar.
+     */
+    public static function buatNoTiket(): string
+    {
+        $prefix = 'TFX-' . now()->format('Ymd') . '-';
+
+        $terakhir = static::where('no_tiket', 'like', $prefix . '%')
+            ->lockForUpdate()
+            ->orderByDesc('no_tiket')
+            ->value('no_tiket');
+
+        $urutan = $terakhir ? ((int) substr($terakhir, -3)) + 1 : 1;
+
+        return $prefix . str_pad((string) $urutan, 3, '0', STR_PAD_LEFT);
+    }
+
+    // Warna badge Bootstrap untuk tiap status
+    public function getWarnaStatusAttribute(): string
+    {
+        return match ($this->status) {
+            'Diterima' => 'secondary',
+            'Diagnosa' => 'info',
+            'Menunggu persetujuan biaya' => 'warning',
+            'Dalam perbaikan' => 'primary',
+            'Selesai - siap diambil' => 'success',
+            'Diambil' => 'dark',
+            'Dibatalkan' => 'danger',
+            default => 'secondary',
+        };
+    }
 
     public function pelanggan(): BelongsTo
     {
@@ -44,7 +79,7 @@ class TiketServis extends Model
 
     public function riwayat(): HasMany
     {
-        return $this->hasMany(RiwayatStatus::class, 'tiket_id');
+        return $this->hasMany(RiwayatStatus::class, 'tiket_id')->orderBy('waktu');
     }
 
     public function pemakaian(): HasMany
