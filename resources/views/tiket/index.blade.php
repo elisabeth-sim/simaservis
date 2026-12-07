@@ -8,8 +8,10 @@
 
 @section('isi')
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="mb-0">Tiket Servis</h4>
-        <a href="{{ route('tiket.create') }}" class="btn btn-primary">+ Terima Unit</a>
+        <h4 class="mb-0">{{ auth()->user()->role === 'teknisi' ? 'Tiket Saya' : 'Tiket Servis' }}</h4>
+        @if (auth()->user()->role === 'admin')
+            <a href="{{ route('tiket.create') }}" class="btn btn-primary">+ Terima Unit</a>
+        @endif
     </div>
 
     <div class="card shadow-sm">

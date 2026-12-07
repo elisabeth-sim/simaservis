@@ -101,6 +101,64 @@
         </div>
 
         <div class="col-lg-4">
+            @if (auth()->user()->role === 'admin' && ! in_array($tiket->status, ['Diambil', 'Dibatalkan']))
+                <div class="card shadow-sm mb-3">
+                    <div class="card-header">Penugasan teknisi</div>
+                    <div class="card-body">
+                        <form action="{{ route('tiket.tugaskan', $tiket) }}" method="POST">
+                            @csrf
+                            <select name="teknisi_id" class="form-select mb-2 @error('teknisi_id') is-invalid @enderror" required>
+                                <option value="">-- Pilih teknisi --</option>
+                                @foreach ($daftarTeknisi as $tk)
+                                    <option value="{{ $tk->id }}" @selected(old('teknisi_id', $tiket->teknisi_id) == $tk->id)>
+                                        {{ $tk->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('teknisi_id')
+                                <div class="invalid-feedback d-block mb-2">{{ $message }}</div>
+                            @enderror
+                            <button type="submit" class="btn btn-primary btn-sm">Tugaskan</button>
+                        </form>
+                    </div>
+                </div>
+            @endif
+
+            @if (count($statusTujuan) > 0)
+                <div class="card shadow-sm mb-3">
+                    <div class="card-header">Ubah status</div>
+                    <div class="card-body">
+                        <form action="{{ route('tiket.status', $tiket) }}" method="POST">
+                            @csrf
+
+                            <label for="status" class="form-label">Status baru</label>
+                            <select name="status" id="status" class="form-select mb-2 @error('status') is-invalid @enderror" required>
+                                @foreach ($statusTujuan as $s)
+                                    <option value="{{ $s }}" @selected(old('status') == $s)>{{ $s }}</option>
+                                @endforeach
+                            </select>
+                            @error('status')
+                                <div class="invalid-feedback d-block mb-2">{{ $message }}</div>
+                            @enderror
+
+                            <label for="catatan" class="form-label">Catatan / diagnosa</label>
+                            <textarea name="catatan" id="catatan" rows="3" maxlength="500"
+                                      class="form-control mb-2 @error('catatan') is-invalid @enderror">{{ old('catatan') }}</textarea>
+                            @error('catatan')
+                                <div class="invalid-feedback d-block mb-2">{{ $message }}</div>
+                            @enderror
+
+                            <button type="submit" class="btn btn-success btn-sm">Simpan status</button>
+                            <div class="form-text">
+                                Catatan wajib untuk "Menunggu persetujuan biaya" dan "Dibatalkan".
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            @elseif (in_array($tiket->status, ['Diambil', 'Dibatalkan']))
+                <div class="alert alert-secondary">Tiket ini sudah ditutup.</div>
+            @endif
+
             <div class="card shadow-sm">
                 <div class="card-header">Foto unit</div>
                 <div class="card-body text-center">

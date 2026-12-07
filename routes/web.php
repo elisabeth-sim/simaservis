@@ -18,10 +18,23 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
 
+    // Admin dan teknisi (teknisi hanya tiket miliknya, dicek di controller)
+    Route::middleware('role:admin,teknisi')->group(function () {
+        Route::get('/tiket', [TiketController::class, 'index'])->name('tiket.index');
+        Route::get('/tiket/{tiket}', [TiketController::class, 'show'])
+            ->whereNumber('tiket')->name('tiket.show');
+        Route::post('/tiket/{tiket}/status', [TiketController::class, 'ubahStatus'])
+            ->whereNumber('tiket')->name('tiket.status');
+    });
+
     // Khusus admin
     Route::middleware('role:admin')->group(function () {
         Route::resource('pelanggan', PelangganController::class)->except('show');
-        Route::resource('tiket', TiketController::class)->only(['index', 'create', 'store', 'show']);
+
+        Route::get('/tiket/create', [TiketController::class, 'create'])->name('tiket.create');
+        Route::post('/tiket', [TiketController::class, 'store'])->name('tiket.store');
+        Route::post('/tiket/{tiket}/teknisi', [TiketController::class, 'tugaskan'])
+            ->whereNumber('tiket')->name('tiket.tugaskan');
     });
 
     // Rute uji hak akses (hapus setelah selesai dites)

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Pelanggan;
 use App\Models\RiwayatStatus;
 use App\Models\TiketServis;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -13,11 +14,16 @@ class TiketController extends Controller
 {
     public function index()
     {
-        $tiket = TiketServis::with(['pelanggan', 'teknisi'])
-            ->orderByDesc('tgl_masuk')
-            ->get();
+        $user = auth()->user();
 
-        return view('tiket.index', compact('tiket'));
+        $query = TiketServis::with(['pelanggan', 'teknisi'])->orderByDesc('tgl_masuk');
+
+        // Teknisi hanya melihat tiket yang ditugaskan kepadanya
+        if ($user->role === 'teknisi') {
+            $query->where('teknisi_id', $user->id);
+        }
+
+        return view('tiket.index', ['tiket' => $query->get()]);
     }
 
     public function create()
@@ -57,7 +63,6 @@ class TiketController extends Controller
 
             $tiket = TiketServis::create($data);
 
-            // Catat status pertama di riwayat
             RiwayatStatus::create([
                 'tiket_id' => $tiket->id,
                 'status' => $tiket->status,
@@ -75,8 +80,81 @@ class TiketController extends Controller
 
     public function show(TiketServis $tiket)
     {
+        $this->pastikanBolehAkses($tiket);
+
+        $user = auth()->user();
         $tiket->load(['pelanggan', 'teknisi', 'riwayat.user', 'pemakaian.part']);
 
-        return view('tiket.show', compact('tiket'));
+        return view('tiket.show', [
+            'tiket' => $tiket,
+            'statusTujuan' => $tiket->statusTujuan($user),
+            'daftarTeknisi' => $user->role === 'admin'
+                ? User::where('role', 'teknisi')->where('aktif', true)->orderBy('name')->get()
+                : collect(),
+        ]);
+    }
+
+    // Khusus admin: tugaskan atau ganti teknisi
+    public function tugaskan(Request $request, TiketServis $tiket)
+    {
+        $data = $request->validate([
+            'teknisi_id' => [
+                'required',
+                Rule::exists('users', 'id')->where('role', 'teknisi')->where('aktif', true),
+            ],
+        ]);
+
+        if (in_array($tiket->status, ['Diambil', 'Dibatalkan'], true)) {
+            return back()->with('gagal', 'Tiket sudah ditutup, teknisi tidak bisa diubah.');
+        }
+
+        $teknisi = User::findOrFail($data['teknisi_id']);
+        $tiket->update(['teknisi_id' => $teknisi->id]);
+
+        RiwayatStatus::create([
+            'tiket_id' => $tiket->id,
+            'status' => $tiket->status,
+            'catatan' => 'Tiket ditugaskan ke ' . $teknisi->name,
+            'user_id' => auth()->id(),
+            'waktu' => now(),
+        ]);
+
+        return back()->with('sukses', 'Tiket ditugaskan ke ' . $teknisi->name . '.');
+    }
+
+    public function ubahStatus(Request $request, TiketServis $tiket)
+    {
+        $this->pastikanBolehAkses($tiket);
+
+        $user = $request->user();
+        $diizinkan = $tiket->statusTujuan($user);
+
+        $data = $request->validate([
+            'status' => ['required', Rule::in($diizinkan)],
+            'catatan' => [
+                Rule::requiredIf(in_array($request->input('status'), ['Menunggu persetujuan biaya', 'Dibatalkan'], true)),
+                'nullable', 'string', 'max:500',
+            ],
+        ], [
+            'status.in' => 'Perubahan status tidak diizinkan. Status harus berurutan.',
+            'catatan.required' => 'Catatan wajib diisi untuk status ini.',
+        ]);
+
+        if ($data['status'] !== 'Dibatalkan' && ! $tiket->teknisi_id) {
+            return back()->with('gagal', 'Tugaskan teknisi terlebih dahulu sebelum mengubah status.');
+        }
+
+        $tiket->ubahStatus($data['status'], $data['catatan'] ?? null, $user->id);
+
+        return back()->with('sukses', 'Status diubah menjadi ' . $data['status'] . '.');
+    }
+
+    private function pastikanBolehAkses(TiketServis $tiket): void
+    {
+        $user = auth()->user();
+
+        if ($user->role === 'teknisi' && (int) $tiket->teknisi_id !== (int) $user->id) {
+            abort(403, 'Tiket ini bukan tugas Anda.');
+        }
     }
 }

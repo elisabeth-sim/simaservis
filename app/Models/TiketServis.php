@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
 
 class TiketServis extends Model
 {
@@ -53,6 +54,61 @@ class TiketServis extends Model
     }
 
     // Warna badge Bootstrap untuk tiap status
+
+        /**
+     * Status yang boleh dipilih user saat ini. Urutan wajib berurutan.
+     */
+    public function statusTujuan(User $user): array
+    {
+        if (in_array($this->status, ['Diambil', 'Dibatalkan'], true)) {
+            return [];
+        }
+
+        $indeks = array_search($this->status, self::STATUS, true);
+        if ($indeks === false) {
+            return [];
+        }
+
+        $pilihan = [];
+        $berikutnya = self::STATUS[$indeks + 1] ?? null;
+
+        // 'Diambil' hanya boleh ditandai admin
+        if ($berikutnya !== null && ($berikutnya !== 'Diambil' || $user->role === 'admin')) {
+            $pilihan[] = $berikutnya;
+        }
+
+        if ($user->role === 'admin') {
+            $pilihan[] = 'Dibatalkan';
+        }
+
+        return $pilihan;
+    }
+
+    /**
+     * Ubah status + catat riwayat dalam satu transaksi.
+     
+     */
+    public function ubahStatus(string $statusBaru, ?string $catatan, int $userId): void
+    {
+        DB::transaction(function () use ($statusBaru, $catatan, $userId) {
+            $this->status = $statusBaru;
+
+            if ($statusBaru === 'Selesai - siap diambil') {
+                $this->tgl_selesai = now();
+            }
+
+            $this->save();
+
+            RiwayatStatus::create([
+                'tiket_id' => $this->id,
+                'status' => $statusBaru,
+                'catatan' => $catatan,
+                'user_id' => $userId,
+                'waktu' => now(),
+            ]);
+        });
+    }
+    
     public function getWarnaStatusAttribute(): string
     {
         return match ($this->status) {
