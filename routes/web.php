@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\PenggunaController;
+use App\Http\Controllers\SukuCadangController;
 use App\Http\Controllers\TiketController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +41,10 @@ Route::middleware('auth')->group(function () {
         Route::resource('pengguna', PenggunaController::class)->except(['show', 'destroy']);
         Route::patch('/pengguna/{pengguna}/status', [PenggunaController::class, 'toggleAktif'])
             ->whereNumber('pengguna')->name('pengguna.status');
+
+        Route::resource('suku-cadang', SukuCadangController::class)
+            ->except('show')
+            ->parameters(['suku-cadang' => 'sukuCadang']);
     });
 
     // Rute uji hak akses (hapus setelah selesai dites)
