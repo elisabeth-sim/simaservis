@@ -22,6 +22,10 @@
                     </li>
 
                     @if (auth()->user()->role === 'admin')
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('pengguna.index') }}">Pengguna</a>
+                        </li>
                         <li class="nav-item">
                             <a class="nav-link" href="{{ route('pelanggan.index') }}">Pelanggan</a>
                         </li>

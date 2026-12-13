@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PelangganController;
+use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\TiketController;
 use Illuminate\Support\Facades\Route;
 
@@ -35,6 +36,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/tiket', [TiketController::class, 'store'])->name('tiket.store');
         Route::post('/tiket/{tiket}/teknisi', [TiketController::class, 'tugaskan'])
             ->whereNumber('tiket')->name('tiket.tugaskan');
+
+        Route::resource('pengguna', PenggunaController::class)->except(['show', 'destroy']);
+        Route::patch('/pengguna/{pengguna}/status', [PenggunaController::class, 'toggleAktif'])
+            ->whereNumber('pengguna')->name('pengguna.status');
     });
 
     // Rute uji hak akses (hapus setelah selesai dites)
