@@ -22,7 +22,6 @@
                     </li>
 
                     @if (auth()->user()->role === 'admin')
-
                         <li class="nav-item">
                             <a class="nav-link" href="{{ route('pengguna.index') }}">Pengguna</a>
                         </li>
@@ -31,6 +30,9 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="{{ route('tiket.index') }}">Tiket Servis</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('suku-cadang.index') }}">Suku Cadang</a>
                         </li>
                     @endif
 
