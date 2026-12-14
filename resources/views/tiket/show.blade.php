@@ -166,6 +166,83 @@
 
         <div class="col-lg-4">
             @if (auth()->user()->role === 'admin' && ! in_array($tiket->status, ['Diambil', 'Dibatalkan']))
+                            @php
+                $bolehBiaya = in_array($tiket->status, ['Diagnosa', 'Menunggu persetujuan biaya', 'Dalam perbaikan', 'Selesai - siap diambil'], true);
+                $pembayaran = $tiket->pembayaran;
+            @endphp
+
+            <div class="card shadow-sm mb-3">
+                <div class="card-header">Rincian biaya</div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Biaya jasa</span>
+                        <span>Rp {{ number_format($tiket->biaya_jasa, 0, ',', '.') }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Suku cadang</span>
+                        <span>Rp {{ number_format($tiket->total_part, 0, ',', '.') }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between fw-bold">
+                        <span>Total</span>
+                        <span>Rp {{ number_format($tiket->total_biaya, 0, ',', '.') }}</span>
+                    </li>
+                </ul>
+
+                @if ($bolehBiaya)
+                    <div class="card-body border-top">
+                        <form action="{{ route('tiket.biaya', $tiket) }}" method="POST">
+                            @csrf
+                            <label for="biaya_jasa" class="form-label">Biaya jasa (Rp)</label>
+                            <div class="input-group">
+                                <input type="number" name="biaya_jasa" id="biaya_jasa" min="0" max="10000000"
+                                       value="{{ old('biaya_jasa', $tiket->biaya_jasa) }}"
+                                       class="form-control @error('biaya_jasa') is-invalid @enderror" required>
+                                <button type="submit" class="btn btn-outline-primary">Simpan</button>
+                                @error('biaya_jasa')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="form-text">Isi angka tanpa titik, misalnya 150000.</div>
+                        </form>
+                    </div>
+                @endif
+            </div>
+
+            @if (auth()->user()->role === 'admin')
+                @if ($pembayaran)
+                    <div class="alert alert-success">
+                        <strong>Lunas</strong> via {{ $pembayaran->metode }}<br>
+                        {{ $pembayaran->tgl_bayar->format('d/m/Y H:i') }}
+                    </div>
+                @elseif ($tiket->status === 'Selesai - siap diambil')
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-header">Pembayaran dan serah terima</div>
+                        <div class="card-body">
+                            <form action="{{ route('tiket.bayar', $tiket) }}" method="POST"
+                                  onsubmit="return confirm('Catat pembayaran dan serahkan unit?')">
+                                @csrf
+                                <label for="metode" class="form-label">Metode pembayaran</label>
+                                <select name="metode" id="metode" class="form-select mb-2 @error('metode') is-invalid @enderror" required>
+                                    <option value="Tunai">Tunai</option>
+                                    <option value="Transfer">Transfer</option>
+                                    <option value="QRIS">QRIS</option>
+                                </select>
+                                @error('metode')
+                                    <div class="invalid-feedback d-block mb-2">{{ $message }}</div>
+                                @enderror
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    Catat pembayaran dan serahkan unit
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @endif
+
+                <a href="{{ route('tiket.nota', $tiket) }}" target="_blank" class="btn btn-outline-secondary w-100 mb-3">
+                    Cetak nota
+                </a>
+            @endif
+            
                 <div class="card shadow-sm mb-3">
                     <div class="card-header">Penugasan teknisi</div>
                     <div class="card-body">

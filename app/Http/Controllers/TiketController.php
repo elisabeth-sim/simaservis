@@ -152,6 +152,10 @@ class TiketController extends Controller
             return back()->with('gagal', 'Tugaskan teknisi terlebih dahulu sebelum mengubah status.');
         }
 
+                if ($data['status'] === 'Menunggu persetujuan biaya' && (int) $tiket->biaya_jasa <= 0) {
+            return back()->with('gagal', 'Isi biaya jasa terlebih dahulu sebelum meminta persetujuan biaya.');
+        }
+
         $tiket->ubahStatus($data['status'], $data['catatan'] ?? null, $user->id);
 
         return back()->with('sukses', 'Status diubah menjadi ' . $data['status'] . '.');

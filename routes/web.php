@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PelangganController;
+use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\PemakaianPartController;
 use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\SukuCadangController;
@@ -19,7 +21,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Admin dan teknisi (teknisi hanya tiket miliknya, dicek di controller)
     Route::middleware('role:admin,teknisi')->group(function () {
@@ -28,6 +30,8 @@ Route::middleware('auth')->group(function () {
             ->whereNumber('tiket')->name('tiket.show');
         Route::post('/tiket/{tiket}/status', [TiketController::class, 'ubahStatus'])
             ->whereNumber('tiket')->name('tiket.status');
+        Route::post('/tiket/{tiket}/biaya', [PembayaranController::class, 'ubahBiaya'])
+            ->whereNumber('tiket')->name('tiket.biaya');
 
         Route::post('/tiket/{tiket}/part', [PemakaianPartController::class, 'store'])
             ->whereNumber('tiket')->name('tiket.part.store');
@@ -43,6 +47,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/tiket', [TiketController::class, 'store'])->name('tiket.store');
         Route::post('/tiket/{tiket}/teknisi', [TiketController::class, 'tugaskan'])
             ->whereNumber('tiket')->name('tiket.tugaskan');
+        Route::post('/tiket/{tiket}/bayar', [PembayaranController::class, 'bayar'])
+            ->whereNumber('tiket')->name('tiket.bayar');
+        Route::get('/tiket/{tiket}/nota', [PembayaranController::class, 'nota'])
+            ->whereNumber('tiket')->name('tiket.nota');
 
         Route::resource('pengguna', PenggunaController::class)->except(['show', 'destroy']);
         Route::patch('/pengguna/{pengguna}/status', [PenggunaController::class, 'toggleAktif'])

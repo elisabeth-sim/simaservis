@@ -53,9 +53,7 @@ class TiketServis extends Model
         return $prefix . str_pad((string) $urutan, 3, '0', STR_PAD_LEFT);
     }
 
-    // Warna badge Bootstrap untuk tiap status
-
-        /**
+    /**
      * Status yang boleh dipilih user saat ini. Urutan wajib berurutan.
      */
     public function statusTujuan(User $user): array
@@ -72,8 +70,8 @@ class TiketServis extends Model
         $pilihan = [];
         $berikutnya = self::STATUS[$indeks + 1] ?? null;
 
-        // 'Diambil' hanya boleh ditandai admin
-        if ($berikutnya !== null && ($berikutnya !== 'Diambil' || $user->role === 'admin')) {
+        // 'Diambil' tidak dipilih manual, hanya lewat pencatatan pembayaran (F09)
+        if ($berikutnya !== null && $berikutnya !== 'Diambil') {
             $pilihan[] = $berikutnya;
         }
 
@@ -86,7 +84,7 @@ class TiketServis extends Model
 
     /**
      * Ubah status + catat riwayat dalam satu transaksi.
-     
+     * Nanti dipakai juga oleh endpoint API.
      */
     public function ubahStatus(string $statusBaru, ?string $catatan, int $userId): void
     {
@@ -108,7 +106,20 @@ class TiketServis extends Model
             ]);
         });
     }
-    
+
+    // Total harga suku cadang yang dipakai pada tiket ini
+    public function getTotalPartAttribute(): int
+    {
+        return (int) $this->pemakaian()->sum(DB::raw('jumlah * harga_satuan'));
+    }
+
+    // Biaya jasa + suku cadang
+    public function getTotalBiayaAttribute(): int
+    {
+        return (int) $this->biaya_jasa + $this->total_part;
+    }
+
+    // Warna badge Bootstrap untuk tiap status
     public function getWarnaStatusAttribute(): string
     {
         return match ($this->status) {
