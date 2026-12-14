@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Pelanggan;
 use App\Models\RiwayatStatus;
+use App\Models\SukuCadang;
 use App\Models\TiketServis;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -78,18 +79,25 @@ class TiketController extends Controller
             ->with('sukses', 'Unit diterima. Nomor tiket: ' . $tiket->no_tiket);
     }
 
-    public function show(TiketServis $tiket)
+       public function show(TiketServis $tiket)
     {
         $this->pastikanBolehAkses($tiket);
 
         $user = auth()->user();
         $tiket->load(['pelanggan', 'teknisi', 'riwayat.user', 'pemakaian.part']);
 
+        // Suku cadang hanya bisa dicatat saat unit sedang diperbaiki
+        $bolehCatatPart = $tiket->status === 'Dalam perbaikan';
+
         return view('tiket.show', [
             'tiket' => $tiket,
             'statusTujuan' => $tiket->statusTujuan($user),
             'daftarTeknisi' => $user->role === 'admin'
                 ? User::where('role', 'teknisi')->where('aktif', true)->orderBy('name')->get()
+                : collect(),
+            'bolehCatatPart' => $bolehCatatPart,
+            'daftarPart' => $bolehCatatPart
+                ? SukuCadang::where('stok', '>', 0)->orderBy('nama')->get()
                 : collect(),
         ]);
     }

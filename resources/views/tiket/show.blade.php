@@ -3,6 +3,10 @@
 @section('judul', 'Tiket ' . $tiket->no_tiket . ' - SIMASERVIS')
 
 @section('isi')
+    @php
+        $totalPart = $tiket->pemakaian->sum(fn ($pm) => $pm->jumlah * $pm->harga_satuan);
+    @endphp
+
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="mb-0">
             {{ $tiket->no_tiket }}
@@ -73,29 +77,89 @@
                 </div>
             </div>
 
-            @if ($tiket->pemakaian->isNotEmpty())
+            @if ($tiket->pemakaian->isNotEmpty() || $bolehCatatPart)
                 <div class="card shadow-sm">
                     <div class="card-header">Suku cadang dipakai</div>
-                    <div class="table-responsive">
-                        <table class="table table-sm mb-0">
-                            <thead>
-                                <tr>
-                                    <th>Suku cadang</th>
-                                    <th>Jumlah</th>
-                                    <th>Harga satuan</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($tiket->pemakaian as $pm)
+
+                    @if ($tiket->pemakaian->isNotEmpty())
+                        <div class="table-responsive">
+                            <table class="table table-sm mb-0">
+                                <thead>
                                     <tr>
-                                        <td>{{ $pm->part->nama }}</td>
-                                        <td>{{ $pm->jumlah }}</td>
-                                        <td>Rp {{ number_format($pm->harga_satuan, 0, ',', '.') }}</td>
+                                        <th>Suku cadang</th>
+                                        <th>Jumlah</th>
+                                        <th>Harga satuan</th>
+                                        <th>Subtotal</th>
+                                        @if ($bolehCatatPart)
+                                            <th></th>
+                                        @endif
                                     </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+                                </thead>
+                                <tbody>
+                                    @foreach ($tiket->pemakaian as $pm)
+                                        <tr>
+                                            <td>{{ $pm->part->nama }}</td>
+                                            <td>{{ $pm->jumlah }}</td>
+                                            <td>Rp {{ number_format($pm->harga_satuan, 0, ',', '.') }}</td>
+                                            <td>Rp {{ number_format($pm->jumlah * $pm->harga_satuan, 0, ',', '.') }}</td>
+                                            @if ($bolehCatatPart)
+                                                <td class="text-end">
+                                                    <form action="{{ route('tiket.part.destroy', [$tiket, $pm]) }}" method="POST"
+                                                          onsubmit="return confirm('Hapus pemakaian ini? Stok akan dikembalikan.')">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                                                    </form>
+                                                </td>
+                                            @endif
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th colspan="3" class="text-end">Total suku cadang</th>
+                                        <th>Rp {{ number_format($totalPart, 0, ',', '.') }}</th>
+                                        @if ($bolehCatatPart)
+                                            <th></th>
+                                        @endif
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    @else
+                        <div class="card-body text-muted">Belum ada suku cadang yang dicatat.</div>
+                    @endif
+
+                    @if ($bolehCatatPart)
+                        <div class="card-body border-top">
+                            <form action="{{ route('tiket.part.store', $tiket) }}" method="POST" class="row g-2">
+                                @csrf
+                                <div class="col-md-7">
+                                    <select name="part_id" class="form-select @error('part_id') is-invalid @enderror" required>
+                                        <option value="">-- Pilih suku cadang --</option>
+                                        @foreach ($daftarPart as $dp)
+                                            <option value="{{ $dp->id }}" @selected(old('part_id') == $dp->id)>
+                                                {{ $dp->nama }} (stok {{ $dp->stok }}) - Rp {{ number_format($dp->harga, 0, ',', '.') }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    @error('part_id')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="number" name="jumlah" min="1" max="100" value="{{ old('jumlah', 1) }}"
+                                           class="form-control @error('jumlah') is-invalid @enderror" required>
+                                    @error('jumlah')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="col-md-2 d-grid">
+                                    <button type="submit" class="btn btn-primary">Catat</button>
+                                </div>
+                            </form>
+                        </div>
+                    @endif
                 </div>
             @endif
         </div>

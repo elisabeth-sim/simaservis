@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PelangganController;
+use App\Http\Controllers\PemakaianPartController;
 use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\SukuCadangController;
 use App\Http\Controllers\TiketController;
@@ -27,6 +28,11 @@ Route::middleware('auth')->group(function () {
             ->whereNumber('tiket')->name('tiket.show');
         Route::post('/tiket/{tiket}/status', [TiketController::class, 'ubahStatus'])
             ->whereNumber('tiket')->name('tiket.status');
+
+        Route::post('/tiket/{tiket}/part', [PemakaianPartController::class, 'store'])
+            ->whereNumber('tiket')->name('tiket.part.store');
+        Route::delete('/tiket/{tiket}/part/{pemakaian}', [PemakaianPartController::class, 'destroy'])
+            ->whereNumber(['tiket', 'pemakaian'])->name('tiket.part.destroy');
     });
 
     // Khusus admin
