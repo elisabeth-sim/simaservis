@@ -9,8 +9,9 @@ use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\SukuCadangController;
 use App\Http\Controllers\TiketController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CekStatusController;
 
-Route::get('/', fn () => redirect()->route('login'));
+Route::get('/', [CekStatusController::class, 'index'])->name('cek-status');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
