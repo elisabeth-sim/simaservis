@@ -3,7 +3,7 @@
 Sistem Informasi Manajemen Servis Perangkat Komputer untuk TeknoFix Medan (studi kasus fiktif).
 Proyek akhir Pemrograman Web, D3 Teknik Komputer.
 
-**URL aplikasi:** (isi setelah deploy)
+**URL aplikasi:** 
 URL aplikasi online: https://simaservis-production.up.railway.app (akun uji: admin / admin1)
 
 ## Fitur
@@ -38,8 +38,8 @@ Alternatif tanpa seeder: impor `docs/simaservis.sql`.
 | Peran | Username | Password |
 |---|---|---|
 | Admin | admin | admin1 |
-| Teknisi | teknisi1, teknisi2 | password |
-| Pemilik | pemilik | password |
+| Teknisi | teknisi1, teknisi2 | rinateknisi |
+| Pemilik | pemilik | elisabeth |
 
 ## Pengujian
 `php artisan test` (memakai SQLite di memori; perlu ekstensi `pdo_sqlite`).
@@ -53,14 +53,20 @@ Alternatif tanpa seeder: impor `docs/simaservis.sql`.
 ## Pembagian tugas
 | Anggota | Tugas |
 |---|---|
-| Elisabeth Simanjuntak | Seluruh kode aplikasi |
-| (nama anggota 2) | (isi sesuai yang benar-benar dikerjakan) |
-| (nama anggota 3) | (isi sesuai yang benar-benar dikerjakan) |
+| Elisabeth Simanjuntak | Deploy, dan pengujian; presentasi proses bisnis |
+| Ramos Joan Ekklesia | Rancangan database (ERD dan relasi tabel) |
+| Riand Edrisyah Putra Sianturi | backend (routing, controller, keamanan, REST API) |
 
 ## Penggunaan AI generatif
-| Bagian | Bantuan AI (Claude) | Prompt utama |
+
+AI (Claude) dipakai sebagai asisten. Penulis menjalankan, menguji, memperbaiki masalah dan mempelajari kode yang dihasilkan.
+
+| Bagian | Bantuan AI | Yang dikerjakan sendiri |
 |---|---|---|
-| Persiapan dan Git | Langkah instalasi dan push | "kasih aku langkah2 pengerjaannya" |
-| Database | Migrasi, model, relasi, seeder | "buatkan migrasi 7 tabel SIMASERVIS" |
-| Fitur F01-F12 | Controller, view, validasi, alur status | "lanjutkan login dan role", "lanjut F03" dst. |
-| Finalisasi | Unit test, QR code nota, README, ERD, use case, Postman, SQL | "lanjutkan lagi sampe web nya siap" |
+| Rancangan dan Git | Usulan langkah kerja dan struktur proyek | Membuat repositori, mengatur Git dan Laragon, memilih alur kerja |
+| Database | Contoh migrasi, model, relasi, seeder | Menjalankan migrasi dan seeder, memeriksa tabel dan relasi di HeidiSQL |
+| Fitur F01-F12 | Contoh controller, view, validasi, alur status | Menjalankan dan menguji tiap fitur, menyesuaikan dengan studi kasus, memperbaiki error |
+| Finalisasi | Unit test, QR nota, README, ERD, use case, Postman, SQL | Mengaktifkan ekstensi PHP, memasang pustaka Excel, menjalankan uji, commit dan push |
+| Deployment | Panduan langkah di Railway | Membuat akun, mengatur variabel, mengisi database, memeriksa hasil |
+
+Prompt utama: "kasih aku langkah2 pengerjaannya", "buatkan migrasi 7 tabel SIMASERVIS", "lanjutkan login dan role", "lanjutkan lagi sampe web nya siap".
