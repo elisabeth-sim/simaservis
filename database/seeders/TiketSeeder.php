@@ -15,9 +15,18 @@ class TiketSeeder extends Seeder
 {
     public function run(): void
     {
+        // Jumlah tiket: bawaan 30, bisa diubah lewat variabel SEED_TIKET
+        $jumlah = (int) env('SEED_TIKET', 30);
+
         $admin = User::where('role', 'admin')->first();
         $teknisi = User::where('role', 'teknisi')->get();
         $pelangganIds = Pelanggan::pluck('id')->all();
+
+        if (! $admin || $teknisi->isEmpty() || empty($pelangganIds)) {
+            $this->command?->error('Akun admin, teknisi, dan pelanggan harus ada dulu. Jalankan: php artisan migrate:fresh --seed');
+
+            return;
+        }
 
         $perangkat = [
             'Laptop' => ['Asus', 'Acer', 'Lenovo', 'HP', 'Dell'],
@@ -42,9 +51,9 @@ class TiketSeeder extends Seeder
         // Jangan sampai waktu di masa depan
         $batasi = fn ($waktu) => $waktu->gt(now()) ? now() : $waktu;
 
-        // 30 tanggal masuk acak dalam 60 hari terakhir, diurutkan agar nomor tiket berurutan
+        // Tanggal masuk acak dalam 60 hari terakhir, diurutkan agar nomor tiket berurutan
         $tanggal = [];
-        for ($i = 0; $i < 30; $i++) {
+        for ($i = 0; $i < $jumlah; $i++) {
             $tanggal[] = now()->subDays(rand(0, 60))->setTime(rand(8, 16), rand(0, 59), 0);
         }
         usort($tanggal, fn ($a, $b) => $a->timestamp <=> $b->timestamp);
@@ -52,10 +61,19 @@ class TiketSeeder extends Seeder
         $urutan = [];
 
         foreach ($tanggal as $tglMasuk) {
-            // Nomor tiket: TFX-20261203-001
+            // Nomor tiket: TFX-20261203-001, melanjutkan nomor yang sudah ada di hari itu
             $kode = $tglMasuk->format('Ymd');
-            $urutan[$kode] = ($urutan[$kode] ?? 0) + 1;
-            $noTiket = sprintf('TFX-%s-%03d', $kode, $urutan[$kode]);
+            $prefix = 'TFX-' . $kode . '-';
+
+            if (! isset($urutan[$kode])) {
+                $terakhir = TiketServis::where('no_tiket', 'like', $prefix . '%')
+                    ->orderByDesc('no_tiket')
+                    ->value('no_tiket');
+                $urutan[$kode] = $terakhir ? (int) substr($terakhir, -3) : 0;
+            }
+
+            $urutan[$kode]++;
+            $noTiket = $prefix . str_pad((string) $urutan[$kode], 3, '0', STR_PAD_LEFT);
 
             $jenis = array_rand($perangkat);
             $merek = $perangkat[$jenis][array_rand($perangkat[$jenis])];
@@ -132,5 +150,7 @@ class TiketSeeder extends Seeder
                 ]);
             }
         }
+
+        $this->command?->info("Selesai: {$jumlah} tiket dibuat.");
     }
 }
