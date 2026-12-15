@@ -36,6 +36,12 @@
                         </li>
                     @endif
 
+                    @if (in_array(auth()->user()->role, ['admin', 'pemilik']))
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('laporan.index') }}">Laporan</a>
+                        </li>
+                    @endif
+
                     @if (auth()->user()->role === 'teknisi')
                         <li class="nav-item">
                             <a class="nav-link" href="{{ route('tiket.index') }}">Tiket Saya</a>

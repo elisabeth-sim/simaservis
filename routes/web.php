@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CekStatusController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\PemakaianPartController;
@@ -9,7 +11,6 @@ use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\SukuCadangController;
 use App\Http\Controllers\TiketController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\CekStatusController;
 
 Route::get('/', [CekStatusController::class, 'index'])->name('cek-status');
 
@@ -23,6 +24,13 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Admin dan pemilik
+    Route::middleware('role:admin,pemilik')->group(function () {
+        Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+        Route::get('/laporan/cetak', [LaporanController::class, 'cetak'])->name('laporan.cetak');
+        Route::get('/laporan/excel', [LaporanController::class, 'excel'])->name('laporan.excel');
+    });
 
     // Admin dan teknisi (teknisi hanya tiket miliknya, dicek di controller)
     Route::middleware('role:admin,teknisi')->group(function () {
