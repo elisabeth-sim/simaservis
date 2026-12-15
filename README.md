@@ -4,6 +4,7 @@ Sistem Informasi Manajemen Servis Perangkat Komputer untuk TeknoFix Medan (studi
 Proyek akhir Pemrograman Web, D3 Teknik Komputer.
 
 **URL aplikasi:** (isi setelah deploy)
+URL aplikasi online: https://simaservis-production.up.railway.app (akun uji: admin / admin1)
 
 ## Fitur
 - Login dengan 3 peran: admin, teknisi, pemilik; halaman publik cek status tanpa login
