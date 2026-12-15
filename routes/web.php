@@ -69,8 +69,4 @@ Route::middleware('auth')->group(function () {
             ->except('show')
             ->parameters(['suku-cadang' => 'sukuCadang']);
     });
-
-    // Rute uji hak akses (hapus setelah selesai dites)
-    Route::get('/uji/admin', fn () => 'Halaman khusus admin')->middleware('role:admin');
-    Route::get('/uji/teknisi', fn () => 'Halaman khusus teknisi')->middleware('role:teknisi');
 });

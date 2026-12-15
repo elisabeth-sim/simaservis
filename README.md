@@ -1,58 +1,65 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SIMASERVIS
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem Informasi Manajemen Servis Perangkat Komputer untuk TeknoFix Medan (studi kasus fiktif).
+Proyek akhir Pemrograman Web, D3 Teknik Komputer.
 
-## About Laravel
+**URL aplikasi:** (isi setelah deploy)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur
+- Login dengan 3 peran: admin, teknisi, pemilik; halaman publik cek status tanpa login
+- Kelola pengguna, pelanggan, penerimaan unit (foto), nomor tiket otomatis
+- Status tiket berurutan dengan riwayat; penugasan teknisi
+- Suku cadang: stok berkurang otomatis, peringatan stok minimum
+- Biaya, pembayaran, nota cetak; dashboard; laporan dengan ekspor Excel dan cetak PDF
+- REST API: `GET /api/tiket/{no_tiket}`, `GET /api/suku-cadang`, `POST /api/tiket/{id}/status` (token Sanctum)
+- Fitur pengembangan: **P2** QR code pada nota, **P5** unit testing PHPUnit
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Teknologi
+PHP 8.3, Laravel 13, MySQL, Bootstrap 5, DataTables, Chart.js, PhpSpreadsheet.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+## Instalasi
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/elisabeth-sim/simaservis.git
+cd simaservis
+composer install
+copy .env.example .env
+php artisan key:generate
 ```
+Buat database `simaservis`, atur `DB_CONNECTION=mysql` dan `DB_*` di `.env`, lalu:
+```bash
+php artisan storage:link
+php artisan migrate:fresh --seed
+php artisan serve
+```
+Alternatif tanpa seeder: impor `docs/simaservis.sql`.
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Akun uji
+| Peran | Username | Password |
+|---|---|---|
+| Admin | admin | admin1 |
+| Teknisi | teknisi1, teknisi2 | password |
+| Pemilik | pemilik | password |
 
-## Contributing
+## Pengujian
+`php artisan test` (memakai SQLite di memori; perlu ekstensi `pdo_sqlite`).
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Dokumentasi
+- [ERD](docs/erd.md)
+- [Use case](docs/usecase.md)
+- [Koleksi Postman](docs/postman_collection.json)
+- [SQL](docs/simaservis.sql)
 
-## Code of Conduct
+## Pembagian tugas
+| Anggota | Tugas |
+|---|---|
+| Elisabeth Simanjuntak | Seluruh kode aplikasi |
+| (nama anggota 2) | (isi sesuai yang benar-benar dikerjakan) |
+| (nama anggota 3) | (isi sesuai yang benar-benar dikerjakan) |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Penggunaan AI generatif
+| Bagian | Bantuan AI (Claude) | Prompt utama |
+|---|---|---|
+| Persiapan dan Git | Langkah instalasi dan push | "kasih aku langkah2 pengerjaannya" |
+| Database | Migrasi, model, relasi, seeder | "buatkan migrasi 7 tabel SIMASERVIS" |
+| Fitur F01-F12 | Controller, view, validasi, alur status | "lanjutkan login dan role", "lanjut F03" dst. |
+| Finalisasi | Unit test, QR code nota, README, ERD, use case, Postman, SQL | "lanjutkan lagi sampe web nya siap" |

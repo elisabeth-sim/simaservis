@@ -111,6 +111,11 @@
             </div>
         </div>
 
+        <div class="text-center mt-4">
+            <div id="qr" class="d-inline-block"></div>
+            <div class="text-muted small">Pindai untuk cek status servis</div>
+        </div>
+
         <p class="text-center text-muted small mt-4 mb-0">Terima kasih telah mempercayakan perangkat Anda kepada TeknoFix Medan.</p>
 
         <div class="d-print-none mt-4 d-flex gap-2">
@@ -118,5 +123,13 @@
             <a href="{{ route('tiket.show', $tiket) }}" class="btn btn-secondary">Kembali ke tiket</a>
         </div>
     </div>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script>
+        new QRCode(document.getElementById('qr'), {
+            text: {{ \Illuminate\Support\Js::from(route('cek-status', ['no' => $tiket->no_tiket])) }},
+            width: 110,
+            height: 110
+        });
+    </script>
 </body>
 </html>

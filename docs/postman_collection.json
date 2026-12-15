@@ -1,0 +1,108 @@
+{
+ "info": {
+  "name": "SIMASERVIS API",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "base",
+   "value": "http://127.0.0.1:8000"
+  },
+  {
+   "key": "token",
+   "value": ""
+  },
+  {
+   "key": "no_tiket",
+   "value": "ISI_NOMOR_TIKET"
+  },
+  {
+   "key": "id",
+   "value": "ISI_ID_TIKET"
+  }
+ ],
+ "item": [
+  {
+   "name": "Login",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base}}/api/login",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"username\": \"teknisi1\", \"password\": \"password\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.collectionVariables.set(\"token\", pm.response.json().token);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Status tiket",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base}}/api/tiket/{{no_tiket}}"
+   }
+  },
+  {
+   "name": "Suku cadang",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base}}/api/suku-cadang"
+   }
+  },
+  {
+   "name": "Ubah status",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ],
+    "url": "{{base}}/api/tiket/{{id}}/status",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"status\": \"Diagnosa\", \"catatan\": \"Cek awal\"}"
+    }
+   }
+  }
+ ]
+}
