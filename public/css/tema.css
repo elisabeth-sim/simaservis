@@ -1,0 +1,51 @@
+/* Tema SIMASERVIS: latar gradasi untuk halaman publik dan login */
+.latar {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0d6efd 0%, #4f46e5 55%, #7c3aed 100%) fixed;
+    position: relative;
+    overflow-x: hidden;
+}
+.latar::before,
+.latar::after {
+    content: "";
+    position: fixed;
+    border-radius: 50%;
+    z-index: 0;
+    pointer-events: none;
+}
+.latar::before {
+    width: 420px; height: 420px;
+    top: -140px; right: -120px;
+    background: radial-gradient(circle, rgba(255,255,255,.22), rgba(255,255,255,0) 70%);
+}
+.latar::after {
+    width: 520px; height: 520px;
+    bottom: -220px; left: -160px;
+    background: radial-gradient(circle, rgba(255,255,255,.16), rgba(255,255,255,0) 70%);
+}
+.latar > * { position: relative; z-index: 1; }
+
+.kartu-bersih {
+    border: 0;
+    border-radius: 1rem;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, .28);
+}
+.logo-bulat {
+    width: 64px; height: 64px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.9rem;
+    background: linear-gradient(135deg, #0d6efd, #7c3aed);
+    box-shadow: 0 8px 20px rgba(79, 70, 229, .35);
+}
+.hero-teks { color: #fff; text-align: center; margin: 1.5rem 0 1.75rem; }
+.hero-teks h1 { font-weight: 700; font-size: clamp(1.6rem, 4vw, 2.2rem); }
+.hero-teks p { opacity: .9; margin: 0; }
+.latar .navbar-brand { font-weight: 600; }
+
+/* Latar halaman staf: putih kebiruan lembut */
+.latar-app {
+    min-height: 100vh;
+    background: linear-gradient(180deg, #e8efff 0%, #f6f8fc 320px) fixed;
+}

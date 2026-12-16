@@ -5,17 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Cek Status Servis - TeknoFix Medan</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ asset('css/tema.css') }}" rel="stylesheet">
 </head>
-<body class="bg-light">
-    <nav class="navbar navbar-dark bg-primary">
+<body class="latar">
+    <nav class="navbar navbar-dark">
         <div class="container">
             <span class="navbar-brand mb-0">TeknoFix Medan</span>
             <a href="{{ route('login') }}" class="btn btn-sm btn-light">Login staf</a>
         </div>
     </nav>
 
-    <main class="container py-4" style="max-width: 720px;">
-        <div class="card shadow-sm mb-3">
+    <main class="container pb-5" style="max-width: 720px;">
+        <div class="hero-teks">
+            <h1>Pantau servis perangkatmu</h1>
+            <p>Tanpa telepon, tanpa antre. Cukup masukkan nomor tiket.</p>
+        </div>
+
+        <div class="card kartu-bersih mb-3">
             <div class="card-body p-4">
                 <h4 class="mb-1">Cek Status Servis</h4>
                 <p class="text-muted">Masukkan nomor tiket pada nota Anda, contoh: TFX-20261214-001.</p>
@@ -62,7 +68,7 @@
         }
 
         function tampilkan(d) {
-            const kartu = el('div', undefined, 'card shadow-sm');
+            const kartu = el('div', undefined, 'card kartu-bersih');
 
             const kepala = el('div', undefined, 'card-header d-flex justify-content-between align-items-center');
             kepala.append(el('strong', d.no_tiket));

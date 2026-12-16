@@ -5,14 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Login - SIMASERVIS</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ asset('css/tema.css') }}" rel="stylesheet">
 </head>
-<body class="bg-light">
+<body class="latar">
     <div class="container">
         <div class="row justify-content-center align-items-center min-vh-100">
             <div class="col-11 col-sm-8 col-md-5 col-lg-4">
-                <div class="card shadow-sm">
+                <div class="card kartu-bersih">
                     <div class="card-body p-4">
-                        <h4 class="text-center mb-1">SIMASERVIS</h4>
+                        <div class="logo-bulat">🔧</div>
+                        <h4 class="text-center mb-1 fw-bold">SIMASERVIS</h4>
                         <p class="text-center text-muted mb-4">TeknoFix Medan</p>
 
                         <form action="{{ route('login.proses') }}" method="POST">
